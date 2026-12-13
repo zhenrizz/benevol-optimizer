@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Benevol Optimizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Fundo: tinta preta viva (só CSS, pausa quando a janela some) -->
+  <div id="backdrop" aria-hidden="true"><i class="ink a"></i><i class="ink b"></i><i class="ink c"></i><div class="grain"></div></div>
+
+  <div id="app">
+    <aside class="rail" aria-label="Seções">
+      <div class="brand" data-tauri-drag-region><span class="emblem">B</span></div>
+      <nav class="rail-nav">
+        <button class="rail-btn" data-tab="home" aria-label="Painel"><svg viewBox="0 0 24 24"><path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 4-4"/><path d="M4 19h16"/></svg><span class="tip">Painel</span></button>
+        <button class="rail-btn" data-tab="tweaks" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M5 6h9M18 6h1M5 12h3M12 12h7M5 18h11M20 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="tip">Ajustes</span></button>
+        <button class="rail-btn" data-tab="games" aria-label="Modo Jogo"><svg viewBox="0 0 24 24"><path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.5l-.8 3.4a2.2 2.2 0 0 1-3.8 1L14.5 16h-5l-1.8 1.9a2.2 2.2 0 0 1-3.8-1l-.8-3.4A4.5 4.5 0 0 1 7.5 8Z"/><path d="M8 11v3M6.5 12.5h3"/></svg><span class="tip">Modo Jogo</span></button>
+        <span class="rail-sep"></span>
+        <button class="rail-btn" data-tab="memory" aria-label="Memória"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="9" rx="1.5"/><path d="M7 16v3M11 16v3M15 16v3M7 10v3M11 10v3M15 10v3M19 10v3"/></svg><span class="tip">Memória</span></button>
+        <button class="rail-btn" data-tab="network" aria-label="Rede"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg><span class="tip">Rede</span></button>
+        <button class="rail-btn" data-tab="clean" aria-label="Limpeza"><svg viewBox="0 0 24 24"><path d="m14 4 6 6M4.5 19.5l3-1 11-11-2-2-11 11Z"/><path d="M3 21h7"/></svg><span class="tip">Limpeza</span></button>
+        <button class="rail-btn" data-tab="tools" aria-label="Ferramentas"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L4 17l3 3 5.4-5.4a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.4-.4-2.6Z"/></svg><span class="tip">Ferramentas</span></button>
+        <button class="rail-btn" data-tab="apps" aria-label="Apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13v7M13 16.5h7"/></svg><span class="tip">Apps</span></button>
+      </nav>
+      <div class="rail-spacer" data-tauri-drag-region></div>
+      <button class="rail-btn" data-action="minimize" aria-label="Minimizar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><span class="tip">Minimizar</span></button>
+      <button class="rail-btn" data-action="close" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.6a8 8 0 1 0 11.4 0"/></svg><span class="tip">Fechar</span></button>
+    </aside>
+
+    <header class="topbar" data-tauri-drag-region>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="search" type="search" placeholder="Buscar ajuste" autocomplete="off" spellcheck="false" aria-label="Buscar ajuste">
+        <kbd>/</kbd>
+      </label>
+      <div class="status" data-tauri-drag-region>
+        <span id="game-chip" class="chip ok" hidden></span>
+        <span id="admin-chip" class="chip"></span>
+        <span id="timer-chip" class="chip mono"></span>
+        <div class="clock"><time id="clock"></time><small id="date"></small></div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ Painel ============ -->
+      <section id="view-home" class="view">
+        <div class="hero">
+          <div class="hero-text">
+            <span class="eyebrow">Benevol Optimizer</span>
+            <h1 id="hero-title">Seu PC</h1>
+            <p id="hero-sub" class="muted"></p>
+            <div class="hero-actions">
+              <button id="btn-optimize" class="btn primary lg"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg>Otimizar</button>
+              <button id="btn-restore" class="btn lg">Criar ponto de restauração</button>
+            </div>
+          </div>
+          <div class="score" aria-live="polite">
+            <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="fill" id="score-fill"/></svg>
+            <div class="score-in"><b id="score-n">0</b><small id="score-of">de 0</small><span>do Padrão</span></div>
+          </div>
+        </div>
+
+        <div class="tiles" id="tiles"></div>
+
+        <div class="home-grid">
+          <article class="panel">
+            <header><h2>Ações rápidas</h2></header>
+            <div class="quick">
+              <button class="qa" data-qa="ram"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="9" rx="1.5"/><path d="M7 16v3M11 16v3M15 16v3"/></svg><b>Liberar memória</b><small>Esvazia a RAM em espera</small></button>
+              <button class="qa" data-qa="clean"><svg viewBox="0 0 24 24"><path d="m14 4 6 6M4.5 19.5l3-1 11-11-2-2-11 11Z"/></svg><b>Limpeza rápida</b><small>Temporários, falhas e DNS</small></button>
+              <button class="qa" data-qa="game"><svg viewBox="0 0 24 24"><path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.5l-.8 3.4a2.2 2.2 0 0 1-3.8 1L14.5 16h-5l-1.8 1.9a2.2 2.2 0 0 1-3.8-1l-.8-3.4A4.5 4.5 0 0 1 7.5 8Z"/></svg><b id="qa-game">Modo Jogo</b><small id="qa-game-s">Automático ao abrir um jogo</small></button>
+              <button class="qa" data-qa="net"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/></svg><b>Testar DNS</b><small>Ache o servidor mais rápido</small></button>
+            </div>
+          </article>
+          <article class="panel">
+            <header><h2>Últimas otimizações</h2><button class="link" data-go="tools">Ver tudo</button></header>
+            <div id="home-hist" class="hist"></div>
+          </article>
+        </div>
+
+        <h2 class="section">Hardware</h2>
+        <div class="cards" id="hw-cards"></div>
+      </section>
+
+      <!-- ============ Ajustes ============ -->
+      <section id="view-tweaks" class="view" hidden>
+        <div class="page-head">
+          <h1>Ajustes</h1><span id="tw-count" class="count"></span>
+          <div class="head-actions"><button id="btn-undo-all" class="btn danger">Desfazer tudo</button></div>
+        </div>
+        <div class="levels" id="levels"></div>
+        <div class="tw-bar">
+          <div id="tw-filters" class="pills"></div>
+          <div id="tw-state" class="seg small"><button data-s="all" class="on">Todos</button><button data-s="on">Ligados</button><button data-s="off">Desligados</button></div>
+        </div>
+        <div id="tw-list" class="rows"></div>
+        <p id="tw-empty" class="empty" hidden>Nenhum ajuste com esse nome.</p>
+      </section>
+
+      <!-- ============ Modo Jogo ============ -->
+      <section id="view-games" class="view" hidden>
+        <div class="page-head"><h1>Modo Jogo</h1><span id="gm-count" class="count"></span></div>
+        <article class="panel gm-panel">
+          <header>
+            <div><h2>Automático</h2><p class="muted">Quando um jogo da lista abre, o Benevol aplica o que estiver ligado abaixo. Quando ele fecha, tudo volta como estava.</p></div>
+            <button id="gm-enabled" class="toggle lg" role="switch" aria-checked="false" aria-label="Modo Jogo automático"><i></i></button>
+          </header>
+          <div id="gm-opts" class="opts"></div>
+          <div id="gm-status" class="gm-status"></div>
+        </article>
+        <h2 class="section">Biblioteca</h2>
+        <p class="muted lead">Vem da biblioteca do Benevol. Cada jogo pode ter prioridade alta fixa, rodar sempre na placa dedicada e usar tela cheia exclusiva.</p>
+        <div id="gm-grid" class="games"></div>
+        <form id="gm-add" class="add-row">
+          <input id="gm-path" type="text" placeholder="Adicionar jogo: cole o caminho do .exe" spellcheck="false">
+          <button class="btn" type="submit">Adicionar</button>
+        </form>
+      </section>
+
+      <!-- ============ Memória ============ -->
+      <section id="view-memory" class="view" hidden>
+        <div class="page-head"><h1>Memória</h1><span id="mem-count" class="count"></span></div>
+        <div class="mem-top">
+          <article class="panel gauge-panel">
+            <div class="gauge"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="fill" id="mem-fill"/></svg>
+              <div class="score-in"><b id="mem-pct">0</b><small>% em uso</small></div></div>
+            <div class="gauge-side">
+              <dl class="kv" id="mem-kv"></dl>
+              <div class="line"><button id="btn-purge" class="btn primary">Liberar memória</button><button id="btn-trim" class="btn">Liberar mais</button></div>
+              <p class="muted small">"Liberar mais" também reduz a memória que os programas abertos estão segurando. Eles recarregam o que precisarem.</p>
+            </div>
+          </article>
+          <article class="panel">
+            <header><h2>Últimos 2 minutos</h2></header>
+            <div id="mem-chart" class="chart"></div>
+            <div class="toggle-line">
+              <span>Liberar sozinho quando a RAM livre ficar abaixo de
+                <select id="purge-mb"><option value="512">512 MB</option><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096">4 GB</option></select></span>
+              <button id="auto-purge" class="toggle" role="switch" aria-checked="false" aria-label="Liberação automática"><i></i></button>
+            </div>
+          </article>
+        </div>
+        <article class="panel">
+          <header><h2>Quem está usando a memória</h2><span class="chip small">Ao vivo</span></header>
+          <div id="mem-top" class="proc-list"></div>
+        </article>
+      </section>
+
+      <!-- ============ Rede ============ -->
+      <section id="view-network" class="view" hidden>
+        <div class="page-head"><h1>Rede</h1>
+          <div class="head-actions"><button id="btn-flush" class="btn">Limpar cache de rede</button></div></div>
+        <article class="panel">
+          <header><h2>Caminho da conexão</h2><button id="btn-route" class="link">Medir de novo</button></header>
+          <div id="route" class="route"></div>
+        </article>
+        <article class="panel">
+          <header><h2>Servidores DNS</h2><button id="btn-bench" class="btn">Testar velocidade</button></header>
+          <p class="muted">O DNS traduz nomes como steampowered.com em endereços. Um servidor mais rápido deixa downloads, lojas e o login dos jogos mais ágeis (o ping dentro da partida não muda).</p>
+          <div id="dns-list" class="dns-list"></div>
+          <div class="line"><button id="btn-dns-auto" class="btn">Usar o automático (roteador)</button><button id="btn-dns-prior" class="btn" hidden>Voltar ao DNS de antes</button></div>
+        </article>
+      </section>
+
+      <!-- ============ Limpeza ============ -->
+      <section id="view-clean" class="view" hidden>
+        <div class="page-head"><h1>Limpeza</h1><span id="cl-total" class="count"></span>
+          <div class="head-actions"><button id="btn-scan" class="btn">Analisar de novo</button><button id="btn-clean" class="btn primary">Limpar selecionados</button></div></div>
+        <div class="tw-bar"><div id="cl-tabs" class="pills"></div>
+          <label class="auto-clean">Limpeza automática
+            <select id="auto-clean"><option value="0">Desligada</option><option value="15">a cada 15 min</option><option value="30">a cada 30 min</option><option value="60">a cada 1 hora</option><option value="180">a cada 3 horas</option></select></label></div>
+        <div id="cl-files"><div id="cl-list" class="checks"></div></div>
+        <div id="cl-startup" hidden>
+          <p class="muted lead">Programas que abrem junto com o Windows. Desligar aqui é igual ao Gerenciador de Tarefas: nada é apagado e dá para ligar de volta.</p>
+          <div id="st-list" class="rows"></div>
+        </div>
+        <div id="cl-appx" hidden>
+          <p class="muted lead">Apps que vêm com o Windows. Remover libera espaço e tira processos de fundo. Dá para reinstalar qualquer um pela Microsoft Store.</p>
+          <div id="ax-list" class="checks"></div>
+          <div class="line"><button id="btn-appx" class="btn danger">Remover selecionados</button></div>
+        </div>
+      </section>
+
+      <!-- ============ Ferramentas ============ -->
+      <section id="view-tools" class="view" hidden>
+        <div class="page-head"><h1>Ferramentas</h1></div>
+        <div class="panels">
+          <article class="panel">
+            <header><h2>Resolução do timer</h2><span id="tm-now" class="chip mono"></span></header>
+            <p class="muted">Quanto menor, mais preciso o agendamento de quadros e de entrada. Vale enquanto o Benevol estiver aberto ou na bandeja.</p>
+            <div id="tm-seg" class="seg">
+              <button data-v="0">Padrão</button><button data-v="10000">1 ms</button><button data-v="5000">0,5 ms</button>
+            </div>
+            <div class="line"><button id="btn-sleep" class="btn">Medir precisão</button><span id="sleep-out" class="muted small"></span></div>
+          </article>
+
+          <article class="panel">
+            <header><h2>Plano de energia</h2></header>
+            <p class="muted">O plano Benevol Performance deixa a CPU sempre no clock máximo e desliga a economia de energia em USB, PCIe e disco.</p>
+            <div id="pw-list" class="plans"></div>
+            <button id="btn-plan" class="btn">Criar e ativar Benevol Performance</button>
+          </article>
+
+          <article class="panel">
+            <header><h2>Iniciar com o Windows</h2></header>
+            <p class="muted">Abre direto na bandeja ao entrar no Windows, para o timer, o Modo Jogo e as limpezas automáticas já estarem ativos.</p>
+            <div class="toggle-line"><span>Iniciar na bandeja</span><button id="autostart" class="toggle" role="switch" aria-checked="false" aria-label="Iniciar com o Windows"><i></i></button></div>
+          </article>
+
+          <article class="panel">
+            <header><h2>Segurança</h2></header>
+            <p class="muted">Um ponto de restauração do Windows permite voltar o sistema inteiro, além do "Desfazer" de cada ajuste.</p>
+            <button id="btn-restore2" class="btn">Criar ponto de restauração</button>
+          </article>
+
+          <article class="panel wide">
+            <header><h2>Histórico</h2><span id="hist-count" class="chip small"></span></header>
+            <div id="hist-full" class="hist"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ Apps ============ -->
+      <section id="view-apps" class="view" hidden>
+        <div class="page-head"><h1>Apps</h1><span id="ap-count" class="count"></span></div>
+        <article class="panel discord">
+          <header><h2>Discord</h2><span id="dc-chip" class="chip"></span></header>
+          <p class="muted">Feche o Discord antes de mudar: ele regrava as configurações ao sair.</p>
+          <div id="dc-list" class="rows compact"></div>
+        </article>
+        <article class="panel discord">
+          <header><h2>Navegadores</h2></header>
+          <p class="muted">Navegadores abertos em segundo plano disputam CPU e RAM com o jogo.</p>
+          <div id="br-list" class="rows compact"></div>
+        </article>
+        <h2 class="section">Instalar</h2>
+        <div id="ap-groups"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <h2 id="sheet-title"></h2>
+      <p id="sheet-text" class="muted"></p>
+      <div class="sheet-actions"><button id="sheet-no" class="btn">Cancelar</button><button id="sheet-yes" class="btn primary">Continuar</button></div>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="mock.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

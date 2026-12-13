@@ -1,0 +1,14 @@
+{
+  "name": "benevol-optimizer",
+  "productName": "Benevol Optimizer",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "build": "tauri build --no-bundle",
+    "installer": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
